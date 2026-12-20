@@ -77,46 +77,46 @@ public class ToDoListTest {
 
     // TC06: Delete a task
     @Test
-    public void testDeleteTask() {
+void testDeleteTask() {
 
-        WebElement input = wait.until(
-            ExpectedConditions.visibilityOfElementLocated(
-                By.cssSelector("input[placeholder='Add new todo']")
-            )
-        );
+    String taskName = "Delete Selenium Task";
 
-        input.sendKeys("Buy new robes");
-        input.sendKeys(Keys.ENTER);
+    WebElement input = wait.until(
+        ExpectedConditions.visibilityOfElementLocated(
+            By.cssSelector("input[placeholder='Add new todo']")
+        )
+    );
 
-        WebElement task = wait.until(
-            ExpectedConditions.visibilityOfElementLocated(
-                By.xpath("//li[contains(.,'Buy new robes')]")
-            )
-        );
+    input.sendKeys(taskName);
+    input.sendKeys(Keys.ENTER);
 
-        // Move mouse over the task to show delete icon
-        Actions actions = new Actions(driver);
-        actions.moveToElement(task).perform();
+    By taskLocator = By.xpath(
+        "//li[contains(.,'" + taskName + "')]"
+    );
 
-        // Wait for delete icon inside this task
-        WebElement deleteIcon = wait.until(
-            ExpectedConditions.elementToBeClickable(
-                task.findElement(By.cssSelector("i"))
-            )
-        );
+    WebElement task = wait.until(
+        ExpectedConditions.visibilityOfElementLocated(taskLocator)
+    );
 
-        deleteIcon.click();
+    new Actions(driver).moveToElement(task).perform();
 
-        // Verify task was deleted
-        wait.until(
-            ExpectedConditions.invisibilityOf(task)
-        );
+    WebElement deleteIcon = task.findElement(By.cssSelector("i"));
 
-     // Wait until the task disappears from the page
-        wait.until(ExpectedConditions.invisibilityOf(task));
+    wait.until(
+        ExpectedConditions.elementToBeClickable(deleteIcon)
+    );
 
-        // Verify that the task is no longer displayed
-        assertFalse(task.isDisplayed());    }
+    deleteIcon.click();
+
+    wait.until(
+        ExpectedConditions.invisibilityOfElementLocated(taskLocator)
+    );
+
+    Assertions.assertTrue(
+        driver.findElements(taskLocator).isEmpty()
+    );
+}
+
     @AfterEach
     void tearDown() {
         if (driver != null) {
